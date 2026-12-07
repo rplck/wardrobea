@@ -51,6 +51,11 @@ main{margin-left:0;padding:calc(64px + 36px + env(safe-area-inset-top,0px)) 32px
 @media(min-width:800px){.ov{align-items:center}.md{border-radius:26px}}
 #ts{position:fixed;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none}
 .tt{background:var(--btn);color:var(--bt);padding:10px 16px;border-radius:980px;font-size:14px;pointer-events:auto;animation:up .2s}
+.tt.er{display:flex;gap:12px;align-items:center;max-width:min(92vw,420px);border-radius:18px;background:var(--s);color:var(--t);border:1px solid var(--ln);border-left:4px solid var(--ec,#d33);box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 16px;text-align:left}
+.tt.er .cd{flex:none;min-width:46px;text-align:center;font:700 15px/1 ui-monospace,Menlo,monospace;padding:7px 8px;border-radius:10px;background:var(--ec,#d33);color:#fff}
+.tt.er .tx{font-size:13.5px;line-height:1.35;color:var(--t2)}.tt.er .tx b{font-size:14.5px;color:var(--t)}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--ln)}.ck .cd{flex:none;min-width:44px;text-align:center;font:700 13px/1 ui-monospace,Menlo,monospace;padding:6px 7px;border-radius:9px;color:#fff;background:#8e8e93}
+.ck .ok{color:var(--ok);font-weight:700}.ck .no{color:#d33;font-weight:700}.ck pre{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;font-size:11.5px;color:var(--t2);max-height:90px;overflow:auto}
 .tt button{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;margin-left:8px;cursor:pointer}
 .em{text-align:center;color:var(--t2);padding:40px 10px}.em svg{margin-bottom:10px}.em p{margin:0 auto 12px;max-width:320px}.em .b{margin-top:0}
 .tag{font-size:12px;color:var(--t2);background:var(--bg);border-radius:8px;padding:2px 8px}
@@ -164,7 +169,7 @@ const fromWish=w=>({id:w.id,name:w.name,brand:w.brand||'',size:w.size||'',price:
 const toWish=w=>({id:w.id,name:w.name,brand:w.brand||'',size:w.size||'',price:w.price>0?w.price:null,currency:w.cur||'₸',url:w.url||'',img:w.img||'',note:w.note||''});
 const profile=()=>{const p={settings:{theme:S.theme,city:S.city,params:S.params||{}}};if(S.name)p.name=S.name;return p};
 const save=()=>{clearTimeout(svT);svT=setTimeout(()=>sync().catch(syncErr),400)};
-function syncErr(e){if(e&&e.status===401){logout();toast('Сессия истекла. Войдите снова');return}toast('Не удалось сохранить: '+(e&&e.message||'ошибка'))}
+function syncErr(e){if(e&&e.status===401){logout();toast('Сессия истекла. Войдите снова');return}errToast(e)}
 const sync=()=>{clearTimeout(svT);const p=sq.then(runSync);sq=p.catch(()=>{});return p};
 async function diff(list,key,path,toS){
   const seen=new Set();
@@ -186,7 +191,7 @@ async function runSync(){
 async function postWear(h){
   try{await sync();await api('POST','/wear-logs',{id:h.id,date:h.date,itemIds:h.ids})}
   catch(e){const k=S.history.findIndex(x=>x.id===h.id);if(k>=0)S.history.splice(k,1);
-    h.ids.forEach(id=>{const i=gI(id);if(i&&i.wears>0)i.wears--});G=null;render();toast(e.message||'Не удалось записать образ')}
+    h.ids.forEach(id=>{const i=gI(id);if(i&&i.wears>0)i.wears--});G=null;render();errToast(e)}
 }
 async function loadUser(){
   const me=(await api('GET','/auth/me')).data;AU=me;
@@ -200,7 +205,7 @@ async function loadUser(){
 }
 async function enter(){
   S=blank();SV={i:{},o:{},w:{}};G=null;WX=null;V='today';OK=false;
-  try{await loadUser()}catch(e){if(e.status===401){tset(null);AU=null}else{AU=null;toast('Не удалось загрузить данные: '+e.message)}}
+  try{await loadUser()}catch(e){if(e.status===401){tset(null);AU=null}else{AU=null;errToast(e)}}
   AR=true;applyTheme();render();if(AU&&S.name)loadW();
 }
 function logout(){tset(null);AU=null;OK=false;S=blank();G=null;WX=null;V='today';closeM();render()}
@@ -219,14 +224,37 @@ async function submit(){
   if(!e||!p||(up&&!n)){x.textContent=up?'Введите имя, почту и пароль':'Введите почту и пароль';return}
   try{const j=await api('POST',up?'/auth/register':'/auth/login',up?{name:n,email:e,password:p}:{email:e,password:p});
     tset(j.data.token);await enter();closeM()}
-  catch(r){x.textContent=r.details&&r.details.length?r.details.map(d=>d.message).join('. '):r.message}
+  catch(r){x.textContent=r.details&&r.details.length?r.details.map(d=>d.message).join('. '):r.message;errToast(r)}
 }
 function google(){}
 function forgot(){}
+async function chkOpen(){
+  const role=AU&&AU.role,em=AU&&AU.email;
+  const raw=async(m,p,b,tok)=>{const h={};if(b!==undefined)h['Content-Type']='application/json';if(tok)h.Authorization='Bearer '+tok;
+    try{const r=await fetch(API+p,{method:m,headers:h,body:b!==undefined?JSON.stringify(b):undefined});let t='';try{t=await r.text()}catch(e){}return{s:r.status,t}}catch(e){return{s:0,t:String(e)}}};
+  const T=[
+    ['Сервер работает','GET /health','GET','/health',undefined,null,200],
+    ['Запрос без токена','GET /items','GET','/items',undefined,null,401],
+    ['Неверный токен','GET /items','GET','/items',undefined,'bad.token.value',401],
+    ['Пустые данные при регистрации','POST /auth/register','POST','/auth/register',{name:'',email:'нет',password:'1'},null,400],
+    ['Почта уже занята','POST /auth/register','POST','/auth/register',{name:'Тест',email:em,password:'Test12345'},null,409],
+    ['Несуществующий маршрут','GET /no-such-route','GET','/no-such-route',undefined,null,404],
+    role==='admin'?['Админский раздел (вы admin)','GET /admin/users','GET','/admin/users',undefined,tget(),200]:['Обычный user открывает админку','GET /admin/users','GET','/admin/users',undefined,tget(),403]
+  ];
+  modal(`<h2>Проверка ошибок API</h2><p class="sub" style="font-size:13px;margin:6px 0 4px">Приложение отправляет тестовые запросы и сверяет коды ответов с ТЗ. Идёт проверка…</p><div id="ckl"></div><div class="row" style="margin-top:14px"><button class="b" data-a="chk">Повторить</button><button class="b g" data-a="cl">Закрыть</button></div>`);
+  const out=[];let pass=0;
+  for(const [name,line,m,p,b,tok,exp] of T){
+    const r=await raw(m,p,b,tok),ok=r.s===exp;if(ok)pass++;
+    let body=r.t;try{body=JSON.stringify(JSON.parse(r.t),null,1)}catch(e){}
+    out.push(`<div class="ck"><span class="cd" style="background:${ok?'#1f8a4c':'#d33'}">${r.s||'—'}</span><div style="flex:1"><b>${E(name)}</b> <span class="${ok?'ok':'no'}">${ok?'✓ как в ТЗ':'✗ ожидали '+exp}</span><div class="sub" style="font-size:12.5px">${E(line)} · ожидается ${exp}</div><pre>${E(body.slice(0,400))}</pre></div></div>`);
+    const l=$('#ckl');if(l)l.innerHTML=out.join('');
+  }
+  const note=$('#mo .md .sub');if(note)note.innerHTML=`<b>${pass} из ${T.length}</b> проверок пройдено.${role==='admin'?' Чтобы увидеть 403, войдите как обычный user.':''}`;
+}
 async function admOpen(){
   try{const j=await api('GET','/admin/users?limit=100');
     modal(`<h2>Пользователи</h2><div style="margin:8px 0 16px">${j.data.map(u=>`<div class="li" style="cursor:default"><div style="flex:1"><b>${E(u.name)}</b><div class="sub" style="font-size:12.5px">${E(u.email)} · ${u.role} · вещей: ${u._count.items}</div></div>${u.id===AU.id?'<span class="tag">это вы</span>':`<button class="b g sm" data-a="admRole" data-id="${u.id}" data-r="${u.role==='admin'?'user':'admin'}">${u.role==='admin'?'Сделать user':'Сделать admin'}</button><button class="b g sm" data-a="admDel" data-id="${u.id}">${I('trash',14)}</button>`}</div>`).join('')}</div><button class="b g" data-a="cl">Закрыть</button>`)}
-  catch(e){toast(e.message)}
+  catch(e){errToast(e)}
 }
 
 function migrate(d){d=d||{};const M={},nid=x=>UU.test(x)?x:(M[x]||(M[x]=uid()));
@@ -324,6 +352,14 @@ function undo(hid){
   const h=S.history.splice(k,1)[0];
   h.ids.forEach(id=>{const i=S.items.find(x=>x.id===id);if(i&&i.wears>0)i.wears--});
   api('DELETE','/wear-logs/'+hid).catch(syncErr);toast('Запись отменена');render();
+}
+const ETITLE={0:'Нет связи с сервером',400:'Неверные данные',401:'Нужно войти',403:'Нет доступа',404:'Не найдено',409:'Конфликт данных',413:'Слишком большой запрос',429:'Слишком много попыток',500:'Ошибка сервера'};
+const ECOL=s=>s>=500||s===0?'#d33':s===401||s===403?'#e8890c':s===404?'#6e6e73':s===409?'#8a5cf6':'#d33';
+function errToast(e){
+  const s=e&&e.status!=null?e.status:0,d=document.createElement('div');d.className='tt er';d.style.setProperty('--ec',ECOL(s));
+  const det=e&&e.details&&e.details.length?e.details.map(x=>x.message).join('. '):'';
+  d.innerHTML=`<span class="cd">${s||'!'}</span><span class="tx"><b>${E(ETITLE[s]||'Ошибка')}</b><br>${E(det||(e&&e.message)||'Что-то пошло не так')}</span>`;
+  $('#ts').appendChild(d);setTimeout(()=>d.remove(),6000);
 }
 function toast(m,fn){
   const d=document.createElement('div');d.className='tt';d.textContent=m;
@@ -555,7 +591,7 @@ function vSet(){
   return`<h1 style="margin-bottom:16px">Настройки</h1><div class="c"><label class="lb" style="margin-top:0">Ваше имя</label><input class="in" id="sn" value="${E(S.name)}">
   <label class="lb">Тема</label><select class="in" id="st">${o([['system','Системная'],['light','Светлая'],['dark','Тёмная']],S.theme)}</select>
   <label class="lb">Город для погоды</label><select class="in" id="sc">${o([['auto','Автоматически (по местоположению)'],...CITIES.map((c,i)=>[i,c[0]])],S.city)}</select></div>
-  <div class="c"><h2>Аккаунт</h2><p class="sub" style="margin-bottom:12px">${E(AU&&AU.email||"")} <span class="tag">${E(AU&&AU.role||'')}</span></p><div class="row"><button class="b g" data-a="out">Выйти</button>${AU&&AU.role==='admin'?'<button class="b" data-a="adm">Пользователи</button>':''}</div></div>
+  <div class="c"><h2>Аккаунт</h2><p class="sub" style="margin-bottom:12px">${E(AU&&AU.email||"")} <span class="tag">${E(AU&&AU.role||'')}</span></p><div class="row"><button class="b g" data-a="out">Выйти</button>${AU&&AU.role==='admin'?'<button class="b" data-a="adm">Пользователи</button>':''}<button class="b g" data-a="chk">Проверка ошибок API</button></div></div>
   <div class="c"><h2>Данные</h2><p class="sub" style="margin-bottom:12px">Данные хранятся на сервере в PostgreSQL и доступны на всех устройствах. Резервная копия позволяет сохранить их файлом.</p><div class="row"><button class="b" data-a="bk">Резервная копия</button><button class="b g" data-a="reset">Удалить все данные</button></div></div>`;
 }
 
@@ -671,7 +707,7 @@ document.addEventListener('click',e=>{
     favO(){const o=S.outfits.find(x=>x.id===id);o.fav=!o.fav;save();render()},
     wearO(){const o=S.outfits.find(x=>x.id===id);if(o.ids.some(x=>gI(x)&&gI(x).laundry))return toast('В образе есть вещь в стирке');wear(o.ids)},
     delO(){ask('Удалить образ?',()=>{S.outfits=S.outfits.filter(x=>x.id!==id);save();render()})},
-    undo(){undo(id)},bk:backup,adm(){admOpen()},admRole(){api('PATCH','/admin/users/'+id+'/role',{role:a.dataset.r}).then(admOpen).catch(e=>toast(e.message))},admDel(){ask('Удалить пользователя и все его данные?',()=>api('DELETE','/admin/users/'+id).then(()=>{toast('Пользователь удалён');admOpen()}).catch(e=>toast(e.message)))},
+    undo(){undo(id)},bk:backup,adm(){admOpen()},chk(){chkOpen()},admRole(){api('PATCH','/admin/users/'+id+'/role',{role:a.dataset.r}).then(admOpen).catch(errToast)},admDel(){ask('Удалить пользователя и все его данные?',()=>api('DELETE','/admin/users/'+id).then(()=>{toast('Пользователь удалён');admOpen()}).catch(errToast))},
     copy(){const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Скопировано')).catch(()=>{document.execCommand&&document.execCommand('copy');toast('Скопировано')})},
     restore(){try{const j=JSON.parse($('#bk').value);if(!Array.isArray(j.items))throw 0;ask('Текущие данные будут заменены. Продолжить?',()=>{S=migrate(j);const pl={items:S.items.map(i=>({...toItem(i),wears:i.wears||0})),outfits:S.outfits.map(toOutfit),wearLogs:S.history.filter(h=>/^\d{4}-\d{2}-\d{2}$/.test(h.date)).map(h=>({id:h.id,date:h.date,itemIds:h.ids})),wishlist:WL().map(toWish),settings:{theme:S.theme,city:S.city,params:S.params||{}}};
       toast('Импортирую данные…');api('POST','/users/me/import',pl).then(()=>loadUser()).then(()=>{G=null;applyTheme();render();toast('Данные восстановлены')}).catch(e=>toast(e.details&&e.details[0]?e.details[0].message:e.message))})}catch(x){toast('Неверный формат резервной копии')}},
