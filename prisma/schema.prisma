@@ -1,0 +1,105 @@
+// Структура БД WARDROBE OS. ER-диаграмма — в README.md
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  user
+  admin
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  role         Role     @default(user)
+  passwordHash String
+  settings     Json     @default("{}")
+  createdAt    DateTime @default(now())
+
+  items    Item[]
+  outfits  Outfit[]
+  wearLogs WearLog[]
+  wishlist WishItem[]
+}
+
+// Основная сущность: вещь в гардеробе
+model Item {
+  id        String   @id @default(uuid())
+  userId    Int
+  name      String
+  category  String
+  color     String   @default("Чёрный")
+  season    String   @default("Всесезонный")
+  brand     String   @default("")
+  price     Float?
+  tags      String[]
+  notes     String   @default("")
+  wears     Int      @default(0)
+  fav       Boolean  @default(false)
+  laundry   Boolean  @default(false)
+  photo     String   @default("") @db.Text
+  url       String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outfits  Outfit[]
+  wearLogs WearLog[]
+
+  @@index([userId, category])
+}
+
+// Образ — набор вещей (связь многие-ко-многим с Item)
+model Outfit {
+  id        String   @id @default(uuid())
+  userId    Int
+  name      String
+  fav       Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items Item[]
+
+  @@index([userId])
+}
+
+// Запись «надел образ» (история носки)
+model WearLog {
+  id        String   @id @default(uuid())
+  userId    Int
+  date      String   @db.VarChar(10)
+  signature String
+  createdAt DateTime @default(now())
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items Item[]
+
+  @@unique([userId, date, signature])
+  @@index([userId, date])
+}
+
+// Вишлист: что хочу купить
+model WishItem {
+  id        String   @id @default(uuid())
+  userId    Int
+  name      String
+  brand     String   @default("")
+  size      String   @default("")
+  price     Float?
+  currency  String   @default("₸")
+  url       String   @default("")
+  img       String   @default("") @db.Text
+  note      String   @default("")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

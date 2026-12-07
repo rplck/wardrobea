@@ -1,0 +1,21 @@
+import { Router } from 'express';
+import auth from './auth.routes.js';
+import users from './users.routes.js';
+import items from './items.routes.js';
+import outfits from './outfits.routes.js';
+import wearLogs from './wearLogs.routes.js';
+import wishlist from './wishlist.routes.js';
+import stats from './stats.routes.js';
+import admin from './admin.routes.js';
+
+const r = Router();
+r.get('/health', (_req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));
+r.use('/auth', auth);
+r.use('/users', users);
+r.use('/items', items);
+r.use('/outfits', outfits);
+r.use('/wear-logs', wearLogs);
+r.use('/wishlist', wishlist);
+r.use('/stats', stats);
+r.use('/admin', admin);
+export default r;
