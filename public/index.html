@@ -622,8 +622,11 @@ function backup(){
 }
 
 /* ---------- События ---------- */
+let ovDown=false;
+document.addEventListener('mousedown',e=>{ovDown=e.target.classList.contains('ov')});
+document.addEventListener('touchstart',e=>{ovDown=e.target.classList.contains('ov')},{passive:true});
 document.addEventListener('click',e=>{
-  if(e.target.classList.contains('ov'))return closeM();
+  if(e.target.classList.contains('ov')){if(ovDown)closeM();ovDown=false;return}
   const a=e.target.closest('[data-a]');if(!a)return;e.stopPropagation();
   const id=a.dataset.id,k=a.dataset.a;
   const d=wd(),c=G&&G.list&&G.list.length?G.list[G.idx%G.list.length]:null;

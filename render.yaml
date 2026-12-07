@@ -16,6 +16,8 @@ services:
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
       - key: SEED_DEMO
         value: "true"
       - key: SEED_ADMIN_PASSWORD
