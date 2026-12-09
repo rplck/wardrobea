@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>WARDROBE OS · Админ-панель</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗄️%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#F5F5F7;--s:#fff;--t:#1d1d1f;--t2:#6e6e73;--ln:#e5e5ea;--btn:#000;--bt:#fff;--nav:rgba(255,255,255,.86);--er:#d33;--hv:rgba(0,0,0,.035);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--s:#1c1c1e;--t:#f5f5f7;--t2:#98989d;--ln:#38383a;--btn:#f5f5f7;--bt:#000;--nav:rgba(28,28,30,.86);--hv:rgba(255,255,255,.05)}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-size:28px;letter-spacing:-.02em;font-weight:700}h2{font-size:18px;font-weight:650;margin-bottom:12px}
+.sub{color:var(--t2)}.lb{display:block;color:var(--t2);font-size:13px;margin:16px 0 6px}
+header{position:sticky;top:0;z-index:20;background:var(--nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--ln);padding:10px max(16px,calc((100vw - 1200px)/2));display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.br{font-weight:700;letter-spacing:.06em;margin-right:14px;white-space:nowrap}.br small{font-weight:550;color:var(--t2);letter-spacing:0;margin-left:8px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;background:none;color:var(--t2);font:inherit;font-weight:550;font-size:14px;padding:8px 14px;border-radius:980px;cursor:pointer;transition:background .25s,color .25s}
+.tabs button:hover{background:var(--bg);color:var(--t)}.tabs button.on{background:var(--btn);color:var(--bt)}
+.me{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13px}
+main{max-width:1200px;margin:auto;padding:24px 16px 60px;animation:pgin .5s cubic-bezier(.22,1,.36,1)}
+@keyframes pgin{from{opacity:0;transform:translateY(12px)}}
+.c{background:var(--s);border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.05);margin-bottom:16px}
+.b{background:var(--btn);color:var(--bt);border:0;border-radius:980px;padding:10px 18px;font:inherit;font-weight:550;cursor:pointer;display:inline-flex;gap:7px;align-items:center;text-decoration:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.b:hover{opacity:.88}.b:active{transform:scale(.95)}.b:disabled{opacity:.5;pointer-events:none}
+.b.g{background:transparent;color:var(--t);border:1px solid var(--ln)}.b.sm{padding:6px 12px;font-size:13px}.b.dg{color:var(--er)}
+.in{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--s);color:var(--t);font:inherit}
+.in:focus{outline:0;border-color:#0a84ff;box-shadow:0 0 0 4px rgba(10,132,255,.18)}
+.row{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap}.row .in{flex:1;min-width:200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}.kp .c{margin:0}
+.kp b{font-size:28px;letter-spacing:-.02em;display:block}.kp span{font-size:12.5px;color:var(--t2)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.g2 .c{margin:0}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}.bar i{display:block;height:8px;border-radius:4px;background:var(--btn);min-width:3px}.bar span:first-child{width:130px;color:var(--t2)}
+.li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}.li:last-child{border:0}.li div{flex:1;min-width:0}
+.tw{overflow-x:auto;border-radius:14px;border:1px solid var(--ln)}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th{text-align:left;color:var(--t2);font-weight:600;font-size:12px;padding:10px 12px;border-bottom:1px solid var(--ln)}
+td{padding:9px 12px;border-bottom:1px solid var(--ln);max-width:280px;overflow:hidden;text-overflow:ellipsis}
+tr:last-child td{border-bottom:0}tr.cl{cursor:pointer}tbody tr:hover{background:var(--hv)}td.ac{display:flex;gap:6px}
+.tag{font-size:12px;color:var(--t2);background:var(--bg);border-radius:8px;padding:2px 8px}.tag.ad{background:var(--btn);color:var(--bt)}
+.pg{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:12px;color:var(--t2);font-size:13px}
+.em{text-align:center;color:var(--t2);padding:30px 10px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.md{background:var(--s);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:26px;padding:22px;animation:mdin .4s cubic-bezier(.22,1,.36,1)}
+@keyframes mdin{from{opacity:0;transform:translateY(30px) scale(.97)}}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13.5px;margin:14px 0}.kv dt{color:var(--t2)}.kv dd{margin:0;word-break:break-word}
+.kv pre{white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace}
+.ph{max-width:100%;max-height:260px;border-radius:14px;display:block;margin:12px 0}
+.lg{max-width:380px;margin:14vh auto 0}.er{color:var(--er);font-size:13.5px;margin-top:12px}
+#ts{position:fixed;left:0;right:0;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none}
+.tt{background:var(--btn);color:var(--bt);padding:10px 16px;border-radius:980px;font-size:14px;animation:mdin .35s}
+.tt.e{display:flex;gap:12px;align-items:center;max-width:min(92vw,420px);border-radius:18px;background:var(--s);color:var(--t);border:1px solid var(--ln);border-left:4px solid var(--er);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.tt .cd{font:700 14px/1 ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:9px;background:var(--er);color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="ts"></div>
+<script>
+const $=s=>document.querySelector(s);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const API='/api',TK='wos_token'; // тот же ключ, что и на основном сайте: вошли там — вошли и здесь
+const tget=()=>{try{return localStorage.getItem(TK)}catch(e){return null}};
+const tset=v=>{try{v?localStorage.setItem(TK,v):localStorage.removeItem(TK)}catch(e){}};
+async function req(m,p,b,raw){
+  const h={};if(b!==undefined)h['Content-Type']='application/json';const t=tget();if(t)h.Authorization='Bearer '+t;
+  let r;try{r=await fetch(API+p,{method:m,headers:h,body:b!==undefined?JSON.stringify(b):undefined})}
+  catch(e){throw Object.assign(new Error('Нет связи с сервером'),{status:0})}
+  if(raw&&r.ok)return r;
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(j&&j.error&&j.error.message||'Ошибка '+r.status),{status:r.status});
+  return j;
+}
+const fmtD=v=>new Date(v).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+const money=n=>Math.round(n).toLocaleString('ru-RU')+' ₸';
+const size=b=>b==null?'—':b>1048576?(b/1048576).toFixed(1)+' МБ':Math.round(b/1024)+' КБ';
+function toast(t,code){const d=document.createElement('div');d.className='tt'+(code!=null?' e':'');d.innerHTML=(code!=null?`<span class="cd">${code}</span>`:'')+`<span>${E(t)}</span>`;$('#ts').appendChild(d);setTimeout(()=>d.remove(),4500)}
+const err=e=>{if(e.status===401){tset(null);ME=null;return vLogin('Сессия истекла — войдите снова')}toast(e.message,e.status||'ERR')};
+const modal=h=>{cm();const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="md">'+h+'</div>';o.onclick=e=>{if(e.target===o)cm()};document.body.appendChild(o)};
+const cm=()=>{const o=$('.ov');if(o)o.remove()};
+
+let ME=null,TB=[],tab='ov',DB={t:'users',page:1,q:'',uid:null},US={page:1,q:''},tm;
+const TABS=[['ov','Обзор'],['us','Пользователи'],['db','База данных'],['ex','Экспорт']];
+
+/* ---------- вход ---------- */
+function vLogin(msg){
+  $('#app').innerHTML=`<div class="c lg"><h1>Админ-панель</h1><p class="sub">WARDROBE OS</p>
+  <form id="lf"><label class="lb">Email</label><input class="in" id="le" type="email" autocomplete="username" required>
+  <label class="lb">Пароль</label><input class="in" id="lp" type="password" autocomplete="current-password" required>
+  <div class="er">${E(msg||'')}</div><div class="row" style="margin-top:16px"><button class="b" type="submit">Войти</button><a class="b g" href="/">На сайт</a></div></form></div>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();try{const j=await req('POST','/auth/login',{email:$('#le').value.trim(),password:$('#lp').value});tset(j.data.token);boot()}catch(x){$('.er').textContent=x.message}};
+}
+function vDenied(){
+  $('#app').innerHTML=`<div class="c lg"><h1>403</h1><p class="sub" style="margin:8px 0 18px">Аккаунт ${E(ME.email)} не администратор. Войдите под админским аккаунтом.</p>
+  <div class="row"><button class="b" data-a="out">Сменить аккаунт</button><a class="b g" href="/">На сайт</a></div></div>`;
+}
+async function boot(){
+  if(!tget())return vLogin();
+  try{ME=(await req('GET','/auth/me')).data}catch(e){if(e.status===401||e.status===404){tset(null);return vLogin()}return toast(e.message,e.status||'ERR')}
+  if(ME.role!=='admin')return vDenied();
+  $('#app').innerHTML=`<header><div class="br">WARDROBE OS<small>ADMIN</small></div><div class="tabs">${TABS.map(([k,l])=>`<button data-a="go" data-t="${k}">${l}</button>`).join('')}</div>
+  <div class="me"><span class="sub">${E(ME.email)}</span><a class="b g sm" href="/">На сайт</a><button class="b g sm" data-a="out">Выйти</button></div></header><main id="v"></main>`;
+  go(tab);
+}
+async function go(t){
+  tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('#v').innerHTML='<p class="em">Загрузка…</p>';
+  try{await({ov:vOv,us:vUs,db:vDb,ex:vEx})[t]()}catch(e){err(e)}
+}
+
+/* ---------- общее ---------- */
+function fmt(k,v){
+  if(v==null)return '<span class="sub">—</span>';
+  if(typeof v==='boolean')return v?'✓':'<span class="sub">·</span>';
+  if(k==='role')return `<span class="tag ${v==='admin'?'ad':''}">${E(v)}</span>`;
+  if(/At$/.test(k))return fmtD(v);
+  const s=Array.isArray(v)?v.join(', '):typeof v==='object'?JSON.stringify(v):String(v);
+  return `<span title="${E(s)}">${E(s.length>48?s.slice(0,48)+'…':s)}</span>`;
+}
+const pager=m=>{const n=Math.max(1,Math.ceil(m.total/m.limit));return `<div class="pg"><span>Всего: ${m.total} · стр. ${m.page} из ${n}</span><span class="row"><button class="b g sm" data-a="pp" ${m.page<=1?'disabled':''}>← Назад</button><button class="b g sm" data-a="pn" ${m.page>=n?'disabled':''}>Далее →</button></span></div>`};
+async function dl(p,btn){
+  const o=btn.innerHTML;btn.disabled=true;btn.textContent='Готовлю файл…';
+  try{const r=await req('GET',p,undefined,true),m=/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition')||''),b=await r.blob(),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download=m?m[1]:'export';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);
+    toast('Скачано: '+(m?m[1]:'файл')+' · '+size(b.size))}
+  catch(e){err(e)}finally{btn.disabled=false;btn.innerHTML=o}
+}
+
+/* ---------- обзор ---------- */
+async function vOv(){
+  const d=(await req('GET','/admin/overview')).data,c=d.counts,mx=Math.max(1,...d.categories.map(x=>x.count));
+  $('#v').innerHTML=`<h1>Обзор</h1><div class="kp">${[['Пользователей',c.users],['Администраторов',c.admins],['Новых за 7 дней',d.newUsers7d],['Вещей',c.items],['Образов',c.outfits],['Записей носки',c.wearLogs],['В вишлистах',c.wishlist],['Стоимость вещей',money(d.totalValue)],['Размер базы',size(d.dbSizeBytes)]].map(([l,n])=>`<div class="c"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="g2"><div class="c"><h2>Категории вещей</h2>${d.categories.map(x=>`<div class="bar"><span>${E(x.category)}</span><i style="width:${x.count/mx*60}%"></i><span>${x.count}</span></div>`).join('')||'<p class="sub">Пока нет вещей</p>'}</div>
+  <div class="c"><h2>Последние регистрации</h2>${d.latestUsers.map(u=>`<div class="li"><div><b>${E(u.name)}</b><div class="sub" style="font-size:12.5px">${E(u.email)}</div></div><span class="sub" style="font-size:12.5px">${fmtD(u.createdAt)}</span></div>`).join('')}</div></div>`;
+}
+
+/* ---------- пользователи ---------- */
+function vUs(){
+  $('#v').innerHTML=`<h1 style="margin-bottom:16px">Пользователи</h1><div class="c"><input class="in" id="uq" placeholder="Поиск по имени, email или id…" value="${E(US.q)}"></div><div class="c" id="ur"></div>`;
+  loadUs();
+}
+async function loadUs(){
+  try{const j=await req('GET',`/admin/db/users?page=${US.page}&limit=25&q=${encodeURIComponent(US.q)}`);
+    $('#ur').innerHTML=j.data.length?`<div class="tw"><table><thead><tr>${['ID','Имя','Email','Роль','Вещей','Образов','Носок','Вишлист','Регистрация',''].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${j.data.map(u=>`<tr><td>${u.id}</td><td><b>${E(u.name)}</b></td><td>${E(u.email)}</td><td>${fmt('role',u.role)}</td><td>${u.itemsCount}</td><td>${u.outfitsCount}</td><td>${u.wearLogsCount}</td><td>${u.wishlistCount}</td><td>${fmtD(u.createdAt)}</td>
+    <td class="ac"><button class="b g sm" data-a="ud" data-id="${u.id}">Данные</button>${u.id===ME.id?'<span class="tag">это вы</span>':`<button class="b g sm" data-a="rl" data-id="${u.id}" data-r="${u.role==='admin'?'user':'admin'}">${u.role==='admin'?'Сделать user':'Сделать admin'}</button><button class="b g sm dg" data-a="del" data-id="${u.id}" data-n="${E(u.name)}">Удалить</button>`}</td></tr>`).join('')}</tbody></table></div>`+pager(j.meta):'<p class="em">Никого не найдено</p>'}
+  catch(e){err(e)}
+}
+
+/* ---------- вся база ---------- */
+async function vDb(){
+  TB=(await req('GET','/admin/db')).data;
+  $('#v').innerHTML=`<h1 style="margin-bottom:16px">База данных</h1><div class="c"><div class="chips">${TB.map(t=>`<button class="b sm ${t.name===DB.t?'':'g'}" data-a="tb" data-t="${t.name}">${E(t.label)} · ${t.count}</button>`).join('')}</div>
+  <div class="row"><input class="in" id="q" placeholder="Поиск по таблице…" value="${E(DB.q)}">${DB.uid?`<button class="b g sm" data-a="nu">Только пользователь #${DB.uid} ✕</button>`:''}<button class="b g" data-a="csv">Скачать CSV</button></div></div><div class="c" id="dbr"></div>`;
+  loadDb();
+}
+async function loadDb(){
+  try{const j=await req('GET',`/admin/db/${DB.t}?page=${DB.page}&limit=50&q=${encodeURIComponent(DB.q)}`+(DB.uid?`&userId=${DB.uid}`:'')),cols=j.meta.columns;
+    $('#dbr').innerHTML=j.data.length?`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${E(c)}</th>`).join('')}</tr></thead><tbody>${j.data.map(r=>`<tr class="cl" data-a="row" data-id="${E(r.id)}">${cols.map(c=>`<td>${fmt(c,r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="sub" style="font-size:12.5px;margin-top:8px">Нажмите на строку, чтобы открыть запись целиком (с фото).</p>`+pager(j.meta):'<p class="em">Ничего не найдено</p>'}
+  catch(e){err(e)}
+}
+async function rowOpen(id){
+  try{const r=(await req('GET',`/admin/db/${DB.t}/${id}`)).data,k=['photo','img'].find(x=>/^data:image\//.test(r[x]||''));
+    modal(`<h2>Запись · ${E(DB.t)}</h2>${k?`<img class="ph" alt="" src="${E(r[k])}">`:''}<dl class="kv">${Object.entries(r).filter(([x])=>x!==k).map(([x,v])=>`<dt>${E(x)}</dt><dd>${v&&typeof v==='object'?`<pre>${E(JSON.stringify(v,null,2))}</pre>`:E(v)}</dd>`).join('')}</dl><button class="b g" data-a="cl">Закрыть</button>`)}
+  catch(e){err(e)}
+}
+
+/* ---------- экспорт ---------- */
+async function vEx(){
+  TB=(await req('GET','/admin/db')).data;
+  $('#v').innerHTML=`<h1 style="margin-bottom:16px">Экспорт базы</h1>
+  <div class="c"><h2>Вся база целиком (JSON)</h2><p class="sub" style="margin-bottom:14px">Все таблицы одним файлом: пользователи, вещи, образы, история носки, вишлист. Хеши паролей в выгрузку не попадают.</p>
+  <label class="row" style="margin-bottom:14px"><input type="checkbox" id="ph" checked> Включить фото (файл может получиться большим)</label><button class="b" data-a="json">Скачать JSON</button></div>
+  <div class="c"><h2>Отдельные таблицы (CSV)</h2><p class="sub" style="margin-bottom:14px">Разделитель «;», кодировка UTF-8 — открывается в Excel без настройки. Фото в CSV не включаются.</p><div class="row">${TB.map(t=>`<button class="b g" data-a="tcsv" data-t="${t.name}">${E(t.label)} · ${t.count}</button>`).join('')}</div></div>`;
+}
+
+/* ---------- события ---------- */
+const ACT={
+  go:a=>go(a.dataset.t),
+  out:()=>{tset(null);ME=null;vLogin()},
+  cl:cm,
+  pp:()=>{tab==='us'?(US.page--,loadUs()):(DB.page--,loadDb())},
+  pn:()=>{tab==='us'?(US.page++,loadUs()):(DB.page++,loadDb())},
+  tb:a=>{DB={...DB,t:a.dataset.t,page:1,q:''};vDb().catch(err)},
+  nu:()=>{DB.uid=null;DB.page=1;vDb().catch(err)},
+  csv:a=>dl(`/admin/export/${DB.t}`,a),
+  tcsv:a=>dl(`/admin/export/${a.dataset.t}`,a),
+  json:a=>dl(`/admin/export?photos=${$('#ph').checked}`,a),
+  row:a=>rowOpen(a.dataset.id),
+  ud:a=>{DB={t:'items',page:1,q:'',uid:Number(a.dataset.id)};go('db')},
+  rl:a=>req('PATCH',`/admin/users/${a.dataset.id}/role`,{role:a.dataset.r}).then(()=>{toast('Роль изменена');loadUs()}).catch(err),
+  del:a=>modal(`<h2>Удалить пользователя?</h2><p class="sub" style="margin-bottom:18px">${E(a.dataset.n)} и все его вещи, образы, история носки и вишлист будут удалены безвозвратно.</p><div class="row"><button class="b dg" data-a="delok" data-id="${a.dataset.id}">Удалить</button><button class="b g" data-a="cl">Отмена</button></div>`),
+  delok:a=>{cm();req('DELETE',`/admin/users/${a.dataset.id}`).then(()=>{toast('Пользователь удалён');loadUs()}).catch(err)},
+};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a&&ACT[a.dataset.a])ACT[a.dataset.a](a)});
+document.addEventListener('input',e=>{
+  if(e.target.id!=='q'&&e.target.id!=='uq')return;
+  clearTimeout(tm);tm=setTimeout(()=>{if(e.target.id==='q'){DB.q=e.target.value.trim();DB.page=1;loadDb()}else{US.q=e.target.value.trim();US.page=1;loadUs()}},300);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cm()});
+boot();
+</script>
+</body>
+</html>

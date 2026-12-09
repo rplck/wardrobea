@@ -22,6 +22,9 @@ app.use(express.json({ limit: '2mb' })); // фото вещей хранятся
 app.use('/api', routes);
 app.use('/api', notFound);
 
+// админ-панель: страница отдаётся всем, но все данные приходят только через /api/admin/* (JWT + роль admin)
+app.get(['/admin', '/admin/'], (_req, res) => res.sendFile(path.join(__dirname, '../public/admin.html')));
+
 app.use(express.static(path.join(__dirname, '../public')));
 
 app.use(errorHandler);
