@@ -2,7 +2,7 @@
 
 # 👔 WARDROBE OS
 
-**REST API для системы управления гардеробом**
+**Разработка REST API для интеллектуального подбора одежды с учётом погодных условий*
 вещи · образы · история носки · вишлист · статистика · админ-панель
 
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A518.18-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org)
